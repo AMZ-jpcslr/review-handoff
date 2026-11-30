@@ -180,6 +180,16 @@ expect_not_contains: Traceback
         _, rep = self.repo.run()
         self.assertNotIn("tests/test_a.py", [r["subject"] for r in levels(rep, "WARN")])
 
+    def test_file_path_does_not_count_as_directory_mention(self):
+        # calc.py と同じディレクトリの別ファイルは、calc.py の言及では説明済みにならない
+        self.repo.write("pkg/a.py", "\n")
+        self.repo.write("pkg/b.py", "\n")
+        self.repo.write(".handoff/HANDOFF.md", handoff(GOOD_CLAIMS, extra="README.md と pkg/a.py を更新"))
+        _, rep = self.repo.run()
+        warned = [r["subject"] for r in levels(rep, "WARN")]
+        self.assertIn("pkg/b.py", warned)
+        self.assertNotIn("pkg/a.py", warned)
+
     def test_base_branch_diff_is_checked(self):
         self.repo.git("checkout", "-q", "-b", "feature")
         self.repo.write("committed.py", "y = 2\n")
