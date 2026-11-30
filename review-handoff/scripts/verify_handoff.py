@@ -225,8 +225,9 @@ def is_mentioned(path: str, text: str) -> bool:
     if path in text:
         return True
     # ディレクトリ単位の言及(`tests/` など)も説明とみなす
-    for m in re.finditer(r"[\w.\-/]+/", text):
-        prefix = m.group(0)
+    # `shop/cart.py` の一部の `shop/` は数えない(ディレクトリとして単独で書かれたものだけ)
+    for m in re.finditer(r"(?<![\w.\-/])([\w.\-/]+/)(?![\w.\-])", text):
+        prefix = m.group(1)
         if len(prefix) > 1 and path.startswith(prefix):
             return True
     return False
@@ -277,6 +278,9 @@ def verify(root: Path, handoff: Path, intent: Path, base: Optional[str], run: bo
         elif label != "主張と証拠" and not re.sub(r"[\s\-*:：]", "", strip_comments(body)):
             level = "FAIL" if label == "未検証" else "WARN"
             results.append(Result(level, "構造", f"「{label}」の節が空です"))
+
+    # 差分は claim のコマンドを実行する前に取る(__pycache__ など実行の副産物を拾わないため)
+    changed = changed_files(root, base)
 
     # claim
     claims, problems = parse_claims(md)
@@ -334,7 +338,6 @@ def verify(root: Path, handoff: Path, intent: Path, base: Optional[str], run: bo
                 results.append(Result("WARN", "リスク地図", f"{r.path} に理由がありません"))
 
     # 差分との照合
-    changed = changed_files(root, base)
     if changed is None:
         results.append(Result("INFO", "差分", "git の差分を取得できないため、説明漏れチェックを省略しました"))
     else:
