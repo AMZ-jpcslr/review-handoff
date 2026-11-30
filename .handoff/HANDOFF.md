@@ -1,7 +1,7 @@
 # Handoff
 
 ## 要約
-評価用の eval/fault_injection.py(14シナリオ)と eval/REPORT.md、実タスクの HANDOFF 例 eval/real-task-handoff.md、自動生成の結果表 eval/results.md を追加。評価で見つけたバグ2件を review-handoff/scripts/verify_handoff.py で修正し、tests/test_verify_handoff.py に回帰テストを1件追加。
+評価用の eval/fault_injection.py(14シナリオ)と eval/REPORT.md、改善案 docs/roadmap.md、実タスクの HANDOFF 例 eval/real-task-handoff.md、自動生成の結果表 eval/results.md を追加。評価で見つけたバグ2件を review-handoff/scripts/verify_handoff.py で修正し、tests/test_verify_handoff.py に回帰テストを1件追加。
 
 ## 判断ログ
 - 判断: 検出の判定は「基準状態(S00)でも出る指摘を差し引いた残り」で数える
